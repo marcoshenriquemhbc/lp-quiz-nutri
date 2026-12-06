@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="format-detection" content="telephone=no">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Diagnóstico do seu grupo de desafios</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #ffffff;
+    --text: #0d0d0d;
+    --muted: #6e6e80;
+    --border: #e5e5e5;
+    --accent: #10a37f;
+    --accent-soft: #f0faf7;
+    --whatsapp: #25D366;
+    --whatsapp-hover: #1ebe5a;
+    --radius: 16px;
+    --font: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    background: var(--bg);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding:
+      calc(16px + env(safe-area-inset-top, 0px))
+      calc(16px + env(safe-area-inset-right, 0px))
+      calc(32px + env(safe-area-inset-bottom, 0px))
+      calc(16px + env(safe-area-inset-left, 0px));
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    overflow-x: hidden;
+  }
+  header, .progress, main { width: 100%; max-width: 560px; }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 14px;
+  }
+  .brand { font-weight: 600; letter-spacing: -0.01em; font-size: 0.95rem; }
+  .progress {
+    height: 4px;
+    background: var(--border);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 24px;
+  }
+  .progress-bar {
+    height: 100%;
+    width: 0%;
+    background: var(--accent);
+    transition: width 0.3s ease;
+  }
+  .card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px 20px;
+    background: var(--bg);
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+  }
+  h1 {
+    font-size: clamp(1.3rem, 5.6vw, 1.6rem);
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    margin-bottom: 12px;
+  }
+  h2 {
+    font-size: clamp(1.1rem, 4.8vw, 1.2rem);
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    margin-bottom: 8px;
+  }
+  h3 { font-size: 1rem; font-weight: 600; margin-bottom: 4px; }
+  p { color: var(--muted); line-height: 1.6; margin-bottom: 12px; font-size: 0.97rem; }
+  .eyebrow {
+    display: inline-block;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 14px;
+  }
+  .profile {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .photo {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: #f4f4f4;
+    border: 1px solid var(--border);
+    object-fit: cover;
+    flex-shrink: 0;
+  }
+  .profile-name { font-weight: 600; font-size: 1rem; }
+  .profile-role { color: var(--muted); font-size: 0.9rem; line-height: 1.4; }
+  .discover {
+    list-style: none;
+    margin: 14px 0 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .discover li {
+    display: flex;
+    gap: 10px;
+    color: var(--text);
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+  .discover li::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    margin-top: 9px;
+    flex-shrink: 0;
+  }
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 18px;
+  }
+  button, a.whatsapp { font: inherit; }
+  button.option, button.primary, button.secondary {
+    cursor: pointer;
+    border-radius: 12px;
+    touch-action: manipulation;
+    transition: border-color 0.15s, background 0.15s, transform 0.05s;
+  }
+  button.option {
+    text-align: left;
+    min-height: 52px;
+    padding: 14px 16px;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    font-size: 1rem;
+    line-height: 1.35;
+  }
+  button.option:active, button.primary:active, button.secondary:active { transform: scale(0.985); }
+  button.primary {
+    display: block;
+    width: 100%;
+    min-height: 52px;
+    text-align: center;
+    padding: 14px 22px;
+    background: var(--text);
+    color: #fff;
+    border: none;
+    font-size: 1rem;
+    font-weight: 500;
+  }
+  button.secondary {
+    min-height: 48px;
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    width: 100%;
+  }
+  @media (hover: hover) {
+    button.option:hover { border-color: var(--accent); background: var(--accent-soft); }
+    button.primary:hover { opacity: 0.88; }
+  }
+  button:focus-visible, textarea:focus-visible, a:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  textarea.open {
+    display: block;
+    width: 100%;
+    min-height: 120px;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    font-family: var(--font);
+    font-size: 16px; /* 16px evita zoom automático no iOS */
+    line-height: 1.5;
+    color: var(--text);
+    resize: vertical;
+    margin-top: 14px;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  textarea.open:focus { outline: none; border-color: var(--accent); }
+  .counter { font-size: 0.8rem; color: var(--muted); text-align: right; margin-top: 6px; }
+  .open-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+  a.whatsapp {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 56px;
+    padding: 16px 20px;
+    background: var(--whatsapp);
+    color: #fff;
+    border: none;
+    font-size: 1.02rem;
+    font-weight: 600;
+    text-decoration: none;
+    text-align: center;
+    border-radius: 14px;
+    touch-action: manipulation;
+    transition: background 0.15s, transform 0.05s;
+  }
+  a.whatsapp:hover { background: var(--whatsapp-hover); }
+  a.whatsapp:active { transform: scale(0.985); }
+  a.whatsapp svg { width: 24px; height: 24px; fill: #fff; flex-shrink: 0; }
+  .ghost {
+    display: block;
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    margin-top: 16px;
+    padding: 10px;
+    font-size: 0.9rem;
+    width: 100%;
+    min-height: 44px;
+  }
+  .vsl-slot {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    min-height: 180px;
+    width: 100%;
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 12px;
+    color: var(--muted);
+    font-size: 0.88rem;
+    margin: 0 0 18px;
+    background: #fafafa;
+  }
+  .cta { margin-bottom: 22px; }
+  .recommendation {
+    border-top: 1px solid var(--border);
+    padding-top: 22px;
+  }
+  .reason {
+    background: var(--accent-soft);
+    border-radius: 12px;
+    padding: 14px 16px;
+    color: var(--text);
+    font-size: 0.93rem;
+    line-height: 1.55;
+    margin-top: 12px;
+  }
+  .profile-chart { margin-top: 26px; }
+  .bar-row { margin-bottom: 14px; }
+  .bar-label {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 0.88rem;
+    color: var(--text);
+    margin-bottom: 6px;
+    gap: 2px 12px;
+  }
+  .bar-label span:last-child { color: var(--muted); text-align: right; }
+  .bar-track {
+    height: 10px;
+    background: var(--border);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 999px;
+    transition: width 0.6s ease;
+  }
+  .chart-note { font-size: 0.8rem; color: var(--muted); margin-top: 8px; }
+  .flow { margin: 26px 0 6px; }
+  
+  .summary {
+    margin-top: 22px;
+    border-top: 1px solid var(--border);
+    padding-top: 18px;
+  }
+  .summary h2 { font-size: 1rem; margin-bottom: 12px; }
+  .summary dl { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  .summary dt { font-size: 0.85rem; color: var(--muted); }
+  .summary dd { font-size: 0.97rem; color: var(--text); font-weight: 500; white-space: pre-wrap; word-break: break-word; }
+
+  .flow-list { list-style: none; display: flex; flex-direction: column; }
+  .flow-step {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 14px 14px 12px;
+    background: var(--bg);
+  }
+  .flow-step.hl { background: var(--accent); border-color: var(--accent); }
+  .flow-step .num {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--text);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+  .flow-step.hl .num { background: #fff; color: var(--accent); }
+  .flow-step > div { min-width: 0; }
+  .flow-step strong {
+    display: block;
+    font-size: 0.97rem;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .flow-step.hl strong { color: #fff; }
+  .flow-step p {
+    font-size: 0.86rem;
+    line-height: 1.45;
+    color: var(--muted);
+    margin: 0 0 2px;
+  }
+  .flow-step.hl p { color: #e8f7f2; }
+  .flow-arrow {
+    list-style: none;
+    width: 2px;
+    height: 20px;
+    background: var(--muted);
+    margin: 0 auto;
+    position: relative;
+  }
+  .flow-arrow::after {
+    content: "";
+    position: absolute;
+    left: -4px;
+    bottom: -2px;
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-top: 7px solid var(--muted);
+  }
+  button.primary.start { background: var(--whatsapp); color: #0d0d0d; }
+  button.primary.start:hover { background: var(--whatsapp-hover); opacity: 1; }
+  .hidden { display: none !important; }
+
+  @media (max-width: 380px) {
+    body { padding-left: 12px; padding-right: 12px; }
+    .card { padding: 20px 16px; }
+    .profile-name { font-size: 0.95rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">Diagnóstico de grupos de desafios</div>
+</header>
+
+<div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+
+<main>
+
+  <!-- HOME -->
+  <section id="step-intro" class="card">
+    <span class="eyebrow">Diagnóstico rápido</span>
+    <div class="profile">
+      <img class="photo" src="" alt="Foto de Marcos Henrique" onerror="this.style.visibility='hidden'">
+      <div>
+        <div class="profile-name">Marcos Henrique</div>
+        <div class="profile-role">Estratégia e implementação de grupos de desafios para nutricionistas</div>
+      </div>
+    </div>
+    <h1>Qual modelo de grupo de desafios faz mais sentido para o seu momento?</h1>
+    <p>Eu ajudo nutricionistas a criar, lançar e implementar grupos de desafios. Antes de conversarmos, quero entender a sua realidade profissional.</p>
+    <p>Em poucas perguntas, você descobre qual modelo se encaixa melhor no seu momento atual:</p>
+    <ul class="discover">
+      <li>Se o desafio gratuito ou o pago é o próximo passo para você.</li>
+      <li>Qual a melhor ordem para começar, sem depender de um único desafio.</li>
+      <li>Como preparar essa estratégia para a conversa comercial.</li>
+    </ul>
+    <p>Não pedimos seu nome nem telefone aqui. Você só se identifica se quiser continuar a conversa.</p>
+    <div class="options">
+      <button class="primary start" onclick="start()">Começar diagnóstico</button>
+    </div>
+  </section>
+
+  <!-- PERGUNTA DE ESCOLHA -->
+  <section id="step-question" class="card hidden">
+    <h2 id="qText"></h2>
+    <p id="qHelp"></p>
+    <div class="options" id="qOptions"></div>
+  </section>
+
+  <!-- PERGUNTA ABERTA -->
+  <section id="step-open" class="card hidden">
+    <h2 id="oText"></h2>
+    <p id="oHelp"></p>
+    <textarea class="open" id="oInput" maxlength="300" placeholder="Escreva com suas palavras (opcional)"></textarea>
+    <div class="counter"><span id="oCount">0</span>/300</div>
+    <div class="open-actions">
+      <button class="primary" onclick="submitOpen()">Continuar</button>
+      <button class="secondary" onclick="skipOpen()">Pular esta pergunta</button>
+    </div>
+  </section>
+
+  <!-- RESULTADO -->
+  <section id="step-result" class="card hidden">
+    <div class="cta">
+      <div class="vsl-slot" id="vslSlot">Vídeo do modelo recomendado</div>
+      <a class="whatsapp" id="whatsappBtn" href="#" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+        Conversar pelo WhatsApp
+      </a>
+    </div>
+
+    <div class="recommendation">
+      <span class="eyebrow">Sua recomendação</span>
+      <h1 id="resultTitle"></h1>
+      <p id="resultText"></p>
+      <div class="reason" id="resultReason"></div>
+
+      <div class="profile-chart">
+        <h3>Seu perfil</h3>
+        <p class="chart-note" style="margin-bottom:16px">Cada barra mostra a sua resposta em uma escala de 1 a 4.</p>
+        <div id="barChart"></div>
+      </div>
+
+      <div class="flow">
+        <h3 style="margin-bottom:12px">Caminho recomendado, passo a passo</h3>
+        <div id="flowChart"></div>
+      </div>
+    </div>
+
+    <div class="summary">
+      <h2>O que você nos disse</h2>
+      <dl id="summaryList"></dl>
+    </div>
+
+    <button class="ghost" id="restartBtn" onclick="restart()">Refazer o diagnóstico</button>
+  </section>
+
+</main>
+
+<script>
+  // ===== CONFIGURAÇÃO =====
+  // Número de WhatsApp, somente dígitos, com código do país. Ex.: 595981234567
+  const WHATSAPP_NUMBER = "SEUNUMERO";
+  const WHATSAPP_MESSAGE = "Olá! Fiz o diagnóstico e gostaria de conversar sobre o grupo de desafios.";
+  // Durante os testes: true (mostra "Refazer o diagnóstico"). No arquivo final: false.
+  const TESTING = true;
+  // =========================
+
+  const TOTAL_QUESTIONS = 19;
+  const answers = {};
+
+  // type: "choice" (padrão) ou "open" (texto livre, opcional).
+  // self: true = autodiagnóstico (aparece no resumo, não altera o resultado).
+  // scale: valor de 1 a 4 para o gráfico de perfil (só nas perguntas de escala).
+  // when: condição para aparecer (perguntas de roteamento).
+  const QUESTIONS = [
+    {
+      id: "tempo", self: true,
+      text: "Há quanto tempo você atende como nutricionista?",
+      options: [["menos1", "Menos de 1 ano", 1], ["1a3", "1 a 3 anos", 2], ["3a5", "3 a 5 anos", 3], ["5mais", "Mais de 5 anos", 4]],
+      label: "Tempo de atuação", chart: "Tempo de atuação"
+    },
+    {
+      id: "formato", self: true,
+      text: "Qual é o seu principal formato de atendimento hoje?",
+      options: [["individual", "Consultas individuais"], ["programas", "Programas de acompanhamento"], ["online", "Atendimento online"], ["nenhum", "Ainda não atendo"]],
+      label: "Formato de atendimento"
+    },
+    {
+      id: "pacientes", self: true,
+      text: "Quantos pacientes ativos você tem hoje?",
+      options: [["0a10", "Até 10", 1], ["11a30", "De 11 a 30", 2], ["31a60", "De 31 a 60", 3], ["60mais", "Mais de 60", 4]],
+      label: "Pacientes ativos", chart: "Pacientes ativos"
+    },
+    {
+      id: "audiencia", self: false,
+      text: "Seu público do Instagram responde a você e já comprou de você?",
+      help: "Pense em respostas nos stories, comentários e pessoas que já compraram pelo Instagram.",
+      options: [["sim", "Sim, meu público responde e já comprou de mim"], ["nao", "Não, ou ainda é pouco"]]
+    },
+    {
+      id: "frequencia", self: true,
+      text: "Com que frequência as pessoas que te seguem interagem com o seu conteúdo?",
+      options: [["alta", "Quase sempre, com comentários e stories", 4], ["media", "Às vezes", 3], ["baixa", "Raramente", 2], ["nenhuma", "Quase nunca", 1]],
+      label: "Interação da audiência", chart: "Interação da audiência"
+    },
+    {
+      id: "ja_fez", self: false,
+      text: "Você já fez algum grupo de desafios?",
+      help: "Vale gratuito ou pago, já concluído.",
+      options: [["sim", "Sim, já fiz pelo menos um"], ["nao", "Ainda não"]],
+      when: a => a.audiencia === "nao"
+    },
+    {
+      id: "resultado", self: false,
+      text: "Qual foi o resultado do último desafio?",
+      options: [["vendas", "Gerou vendas"], ["conversas", "Gerou conversas de clareza, mas poucas vendas"], ["nenhum", "Não gerou resultado relevante"]],
+      when: a => a.audiencia === "nao" && a.ja_fez === "sim"
+    },
+    {
+      id: "o_que_pesou", self: true,
+      text: "Na sua opinião, o que mais pesou no resultado desse desafio?",
+      options: [["publico", "O público era frio"], ["execucao", "A execução"], ["oferta", "A oferta"], ["tempo", "O tempo de divulgação"], ["caixa", "O investimento"]],
+      label: "O que pesou no último desafio",
+      when: a => a.ja_fez === "sim"
+    },
+    {
+      id: "caixa", self: false,
+      text: "Quanto você tem disponível para investir em tráfego pago?",
+      help: "Pode ser um valor por campanha.",
+      options: [["baixo", "Menos de R$ 3.000"], ["alto", "R$ 3.000 ou mais"]],
+      when: a => a.audiencia === "nao" && a.ja_fez === "sim" && a.resultado !== "nenhum"
+    },
+    {
+      id: "meta", self: true,
+      text: "Qual é a meta principal com o desafio?",
+      options: [["pacientes", "Novos pacientes"], ["consultas", "Vender consultas"], ["programas", "Vender programas"], ["base", "Reativar a base atual"]],
+      label: "Meta com o desafio"
+    },
+    {
+      id: "prazo", self: true,
+      text: "Em quanto tempo você quer ver resultado?",
+      options: [["30d", "Em até 30 dias"], ["60d", "Entre 1 e 2 meses"], ["90d", "Em até 3 meses"], ["sem", "Sem prazo definido"]],
+      label: "Prazo para resultado"
+    },
+    {
+      id: "obstaculo", self: true,
+      text: "Qual é o seu maior obstáculo hoje para atrair pacientes online?",
+      options: [["conteudo", "Não sei o que postar"], ["audiencia", "Audiência pequena"], ["converter", "Não converto quem me segue"], ["tempo", "Falta de tempo"]],
+      label: "Maior obstáculo"
+    },
+    {
+      id: "tempo_semana", self: true,
+      text: "Quanto tempo por semana você consegue dedicar a um desafio?",
+      options: [["ate2", "Até 2 horas", 1], ["3a5", "De 3 a 5 horas", 2], ["6a10", "De 6 a 10 horas", 3], ["10mais", "Mais de 10 horas", 4]],
+      label: "Tempo disponível por semana", chart: "Tempo disponível por semana"
+    },
+    {
+      id: "rede", self: true,
+      text: "Qual é a sua principal rede para atrair pacientes?",
+      options: [["instagram", "Instagram"], ["facebook", "Facebook"], ["google", "Google"], ["outra", "Outra ou nenhuma"]],
+      label: "Rede principal"
+    },
+    {
+      id: "funil", self: true,
+      text: "Você já tem um funil ou uma lista de contatos?",
+      options: [["lista", "Tenho lista de contatos"], ["funil", "Tenho funil ou página de captação"], ["ambos", "Tenho os dois"], ["nenhum", "Ainda não tenho nenhum"]],
+      label: "Lista ou funil atual"
+    },
+    // ----- Perguntas abertas (texto livre, opcionais) -----
+    {
+      id: "aberta_meta", type: "open", self: true,
+      text: "Em uma frase, o que você quer conquistar com o desafio nos próximos três meses?",
+      label: "Objetivo em uma frase"
+    },
+    {
+      id: "aberta_tentou", type: "open", self: true,
+      text: "O que você já tentou para atrair pacientes online e não deu certo?",
+      label: "O que já tentou"
+    },
+    {
+      id: "aberta_impede", type: "open", self: true,
+      text: "O que te impede de começar um grupo de desafios hoje?",
+      label: "O que impede de começar"
+    },
+    {
+      id: "aberta_problema", type: "open", self: true,
+      text: "Se você pudesse resolver um único problema no seu negócio este mês, qual seria?",
+      label: "Problema prioritário"
+    }
+  ];
+
+  let currentIndex = -1;
+
+  function show(id) {
+    document.querySelectorAll("main > section").forEach(s => s.classList.add("hidden"));
+    document.getElementById("step-" + id).classList.remove("hidden");
+    window.scrollTo(0, 0);
+  }
+
+  function updateProgress() {
+    const answered = Object.keys(answers).length;
+    const pct = Math.min(100, Math.round((answered / TOTAL_QUESTIONS) * 100));
+    document.getElementById("progressBar").style.width = pct + "%";
+  }
+
+  function nextQuestionIndex(from) {
+    for (let i = from; i < QUESTIONS.length; i++) {
+      const q = QUESTIONS[i];
+      if (!q.when || q.when(answers)) return i;
+    }
+    return -1;
+  }
+
+  function renderQuestion(index) {
+    currentIndex = index;
+    const q = QUESTIONS[index];
+    if (q.type === "open") {
+      document.getElementById("oText").textContent = q.text;
+      document.getElementById("oHelp").textContent = q.help || "";
+      document.getElementById("oHelp").style.display = q.help ? "block" : "none";
+      const input = document.getElementById("oInput");
+      input.value = "";
+      document.getElementById("oCount").textContent = "0";
+      updateProgress();
+      show("open");
+      
+      return;
+    }
+    document.getElementById("qText").textContent = q.text;
+    document.getElementById("qHelp").textContent = q.help || "";
+    document.getElementById("qHelp").style.display = q.help ? "block" : "none";
+    const box = document.getElementById("qOptions");
+    box.innerHTML = "";
+    q.options.forEach(opt => {
+      const b = document.createElement("button");
+      b.className = "option";
+      b.textContent = opt[1];
+      b.onclick = () => answer(index, opt[0]);
+      box.appendChild(b);
+    });
+    updateProgress();
+    show("question");
+  }
+
+  function start() {
+    for (const k in answers) delete answers[k];
+    renderQuestion(nextQuestionIndex(0));
+  }
+
+  function restart() {
+    show("intro");
+  }
+
+  function answer(index, value) {
+    answers[QUESTIONS[index].id] = value;
+    advance(index);
+  }
+
+  function advance(index) {
+    const next = nextQuestionIndex(index + 1);
+    if (next === -1) return finish();
+    renderQuestion(next);
+  }
+
+  function submitOpen() {
+    const q = QUESTIONS[currentIndex];
+    answers[q.id] = document.getElementById("oInput").value.trim();
+    advance(currentIndex);
+  }
+
+  function skipOpen() {
+    const q = QUESTIONS[currentIndex];
+    answers[q.id] = "";
+    advance(currentIndex);
+  }
+
+  document.getElementById("oInput").addEventListener("input", function () {
+    document.getElementById("oCount").textContent = this.value.length;
+  });
+
+  function finish() {
+    const r = decide(answers);
+    document.getElementById("resultTitle").textContent = r.title;
+    document.getElementById("resultText").textContent = r.text;
+    document.getElementById("resultReason").textContent = r.reason;
+    document.getElementById("vslSlot").textContent = r.vsl;
+    document.getElementById("flowChart").innerHTML = flowSVG(r.model);
+    document.getElementById("barChart").innerHTML = barsHTML();
+
+    const msg = encodeURIComponent(WHATSAPP_MESSAGE);
+    document.getElementById("whatsappBtn").href = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + msg;
+
+    // Resumo do autodiagnóstico
+    const dl = document.getElementById("summaryList");
+    dl.innerHTML = "";
+    QUESTIONS.forEach(q => {
+      if (!q.self || !(q.id in answers)) return;
+      let value;
+      if (q.type === "open") {
+        if (!answers[q.id]) return;
+        value = answers[q.id];
+      } else {
+        const opt = q.options.find(o => o[0] === answers[q.id]);
+        if (!opt) return;
+        value = opt[1];
+      }
+      const dt = document.createElement("dt");
+      dt.textContent = q.label;
+      const dd = document.createElement("dd");
+      dd.textContent = value;
+      dl.appendChild(dt);
+      dl.appendChild(dd);
+    });
+
+    document.getElementById("restartBtn").style.display = TESTING ? "block" : "none";
+    updateProgress();
+    show("result");
+  }
+
+  // Gráfico de barras: só mostra perguntas de escala que a pessoa respondeu
+  function barsHTML() {
+    const rows = [];
+    QUESTIONS.forEach(q => {
+      if (!q.chart || !(q.id in answers)) return;
+      const opt = q.options.find(o => o[0] === answers[q.id]);
+      if (!opt || typeof opt[2] !== "number") return;
+      const pct = Math.round((opt[2] / 4) * 100);
+      rows.push(
+        `<div class="bar-row">
+          <div class="bar-label"><span>${q.chart}</span><span>${opt[1]}</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+        </div>`
+      );
+    });
+    return rows.length ? rows.join("") : `<p class="chart-note">Suas respostas não têm dados para gráfico neste caminho.</p>`;
+  }
+
+  // Fluxograma detalhado do caminho recomendado (HTML, para o texto quebrar linha no celular)
+  function flowSVG(model) {
+    const pago = model === "pago";
+    const steps = pago ? [
+      { t: "Anúncio e convite", d: ["Divulgação para quem já segue e para quem ainda não segue", "Oferta direta do desafio pago"] },
+      { t: "Página de diagnóstico", d: ["Quiz e recomendação personalizada"] },
+      { t: "Desafio pago", d: ["Entregas diárias durante o desafio", "Grupo de WhatsApp com acompanhamento"] },
+      { t: "VSL de acompanhamento", d: ["Mostra o que vem depois do desafio", "Apresenta a oferta de acompanhamento"] },
+      { t: "Conversa de clareza", d: ["Diagnóstico individual no WhatsApp", "Apresenta o acompanhamento nutricional"] },
+      { t: "Próxima campanha", d: ["Desafio gratuito com menos entregas para quem não comprou"] }
+    ] : [
+      { t: "Anúncio de oferta direta", d: ["Tráfego pago ou conteúdo orgânico", "Convite direto para o diagnóstico"] },
+      { t: "Página de diagnóstico", d: ["Quiz e recomendação personalizada"] },
+      { t: "Desafio gratuito", d: ["Entregas diárias por 7 a 14 dias", "Participantes entram no grupo de WhatsApp"] },
+      { t: "VSL de acompanhamento", d: ["Explica como estruturar a próxima etapa", "Apresenta a oferta de acompanhamento"] },
+      { t: "Conversa de clareza", d: ["Diagnóstico individual no WhatsApp"] },
+      { t: "Oferta da próxima etapa", d: ["Acompanhamento ou desafio pago", "Ou um novo ciclo de desafio gratuito"] }
+    ];
+
+    const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    let out = '<ol class="flow-list">';
+    steps.forEach((s, i) => {
+      const hl = i === 1 ? " hl" : "";
+      out += `<li class="flow-step${hl}">
+        <span class="num">${i + 1}</span>
+        <div>
+          <strong>${esc(s.t)}</strong>
+          ${s.d.map(line => `<p>${esc(line)}</p>`).join("")}
+        </div>
+      </li>`;
+      if (i < steps.length - 1) out += '<li class="flow-arrow" aria-hidden="true"></li>';
+    });
+    out += "</ol>";
+    return out;
+  }
+
+  // Lógica de decisão (árvore da Fase 1)
+  function decide(a) {
+    // 1. Audiência responsiva: pago, com ou sem caixa e com ou sem experiência
+    if (a.audiencia === "sim") {
+      return {
+        model: "pago",
+        title: "Desafio pago",
+        text: "Você já tem um público que responde a você. Um desafio pago pode monetizar essa audiência e preparar quem te acompanha para o atendimento.",
+        reason: "Sua audiência responsiva pode gerar resultado com quem já te segue, sem depender de tráfego pago.",
+        vsl: "Vídeo: desafio pago (VSL específica)"
+      };
+    }
+
+    // 2. Sem audiência e sem experiência com desafio: gratuito
+    if (a.ja_fez === "nao") {
+      return {
+        model: "gratuito",
+        title: "Desafio gratuito",
+        text: "Neste momento, o melhor caminho é começar pelo desafio gratuito. Ele atrai pessoas, cria a sua base e te dá experiência de execução.",
+        reason: "Como ainda não há audiência responsiva nem experiência com desafio, o gratuito é o passo seguro para começar.",
+        vsl: "Vídeo: desafio gratuito (VSL específica)"
+      };
+    }
+
+    // 3. Experiência sem resultado: gratuito para ver resultado inicial
+    if (a.resultado === "nenhum") {
+      return {
+        model: "gratuito",
+        title: "Desafio gratuito",
+        text: "Antes de investir caixa em um desafio pago, vale refazer a execução no gratuito e ver resultados iniciais.",
+        reason: "O desafio anterior não gerou resultado relevante. O gratuito permite ajustar a execução antes de investir mais.",
+        vsl: "Vídeo: desafio gratuito (VSL específica)"
+      };
+    }
+
+    // 4. Experiência com resultado e caixa de R$ 3.000 ou mais: pago direto
+    if (a.caixa === "alto") {
+      return {
+        model: "pago",
+        title: "Desafio pago",
+        text: "Você já tem experiência com desafios e capital para investir. Um desafio pago pode ser o próximo passo para escalar com mais controle.",
+        reason: "Com resultado anterior e caixa de R$ 3.000 ou mais, o pago direto é a recomendação.",
+        vsl: "Vídeo: desafio pago (VSL específica)"
+      };
+    }
+
+    // 5. Experiência com resultado e caixa abaixo de R$ 3.000: gratuito
+    return {
+      model: "gratuito",
+      title: "Desafio gratuito",
+      text: "Você já tem experiência com desafios, e começar pelo gratuito preserva o seu caixa enquanto você constrói resultados.",
+      reason: "Com caixa abaixo de R$ 3.000, o gratuito limita o risco e ainda gera base para um desafio pago depois.",
+      vsl: "Vídeo: desafio gratuito (VSL específica)"
+    };
+  }
+
+  // Início: página inicial antes do quiz
+  show("intro");
+</script>
+
+</body>
+</html>
