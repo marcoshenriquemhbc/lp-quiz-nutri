@@ -459,6 +459,32 @@
     box-shadow: none;
     transform: none;
   }
+
+  /* Página de captura: campos */
+  .field { margin-top: 16px; }
+  .field label {
+    display: block;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #000000;
+    margin-bottom: 6px;
+  }
+  .field input {
+    display: block;
+    width: 100%;
+    min-height: 52px;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    font-family: var(--font);
+    font-size: 16px; /* 16px evita zoom automático no iOS */
+    color: var(--text);
+    background: #ffffff;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .field input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(16, 163, 127, 0.15); }
+  .field input::placeholder { color: #9a9aa8; }
   .hidden { display: none !important; }
 
   @media (max-width: 380px) {
@@ -498,6 +524,25 @@
     <p>Ao final, você vai descobrir se o desafio gratuito, o desafio pago ou o desafio híbrido é o melhor para o seu contexto.</p>
     <div class="options">
       <button class="primary start" onclick="start()">Começar diagnóstico <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+  </section>
+
+  <!-- CAPTURA: NOME E INSTAGRAM -->
+  <section id="step-lead" class="card hidden">
+    <div class="callout question-callout">
+      <h2>Antes de começar</h2>
+      <p>Coloque seu nome e seu @ do Instagram para a gente conversar com você depois.</p>
+    </div>
+    <div class="field">
+      <label for="leadName">Nome</label>
+      <input type="text" id="leadName" autocomplete="name" placeholder="Ex.: Ana Souza" maxlength="80">
+    </div>
+    <div class="field">
+      <label for="leadInsta">@ do Instagram</label>
+      <input type="text" id="leadInsta" autocomplete="off" autocapitalize="none" placeholder="Ex.: @anasouza.nutri" maxlength="60">
+    </div>
+    <div class="open-actions">
+      <button class="primary start" id="leadSubmit" onclick="submitLead()" disabled>Continuar</button>
     </div>
   </section>
 
@@ -580,12 +625,6 @@
   // scale: valor de 1 a 4 para o gráfico de perfil (só nas perguntas de escala).
   // when: condição para aparecer (perguntas de roteamento).
   const QUESTIONS = [
-    {
-      id: "nome_instagram", type: "open", self: true,
-      text: "Qual é o seu nome e o seu @ do Instagram?",
-      help: "Exemplo: Ana Souza, @anasouza.nutri",
-      label: "Nome e Instagram"
-    },
     {
       id: "tempo", self: true,
       text: "Há quanto tempo você atende como nutricionista?",
@@ -765,8 +804,35 @@
 
   function start() {
     for (const k in answers) delete answers[k];
+    document.getElementById("leadName").value = "";
+    document.getElementById("leadInsta").value = "";
+    updateLeadButton();
+    show("lead");
+  }
+
+  function normalizeInsta(raw) {
+    let v = raw.trim().replace(/\s+/g, "");
+    if (!v) return "";
+    if (!v.startsWith("@")) v = "@" + v;
+    return v;
+  }
+
+  function updateLeadButton() {
+    const name = document.getElementById("leadName").value.trim();
+    const insta = document.getElementById("leadInsta").value.trim().replace("@", "");
+    document.getElementById("leadSubmit").disabled = !(name && insta);
+  }
+
+  function submitLead() {
+    const name = document.getElementById("leadName").value.trim();
+    const insta = normalizeInsta(document.getElementById("leadInsta").value);
+    if (!name || insta.length < 2) return;
+    answers.nome_instagram = name + " (" + insta + ")";
     renderQuestion(nextQuestionIndex(0));
   }
+
+  document.getElementById("leadName").addEventListener("input", updateLeadButton);
+  document.getElementById("leadInsta").addEventListener("input", updateLeadButton);
 
   function restart() {
     show("intro");
@@ -821,6 +887,7 @@
 
     // Mensagem pré-preenchida com o resultado e as respostas (a pessoa revisa e envia)
     const lines = [WHATSAPP_MESSAGE, "", "Recomendação do diagnóstico: " + r.title, "", "Minhas respostas:"];
+    if (answers.nome_instagram) lines.push("- Nome e Instagram: " + answers.nome_instagram);
     QUESTIONS.forEach(q => {
       if (!(q.id in answers)) return;
       if (q.type === "open") {
@@ -838,6 +905,14 @@
     // Resumo do autodiagnóstico
     const dl = document.getElementById("summaryList");
     dl.innerHTML = "";
+    if (answers.nome_instagram) {
+      const dt0 = document.createElement("dt");
+      dt0.textContent = "Nome e Instagram";
+      const dd0 = document.createElement("dd");
+      dd0.textContent = answers.nome_instagram;
+      dl.appendChild(dt0);
+      dl.appendChild(dd0);
+    }
     QUESTIONS.forEach(q => {
       if (!q.self || !(q.id in answers)) return;
       let value;
