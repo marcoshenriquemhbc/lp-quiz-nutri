@@ -487,6 +487,31 @@
   }
   .field input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(16, 163, 127, 0.15); }
   .field input::placeholder { color: #9a9aa8; }
+
+  .flow-note {
+    margin-top: 14px;
+    padding: 12px 14px;
+    background: #f4f8fb;
+    border-radius: 12px;
+    font-size: 0.86rem;
+    line-height: 1.5;
+    color: #000000;
+  }
+
+  .flow-step.opt { border-style: dashed; border-color: #f0a500; }
+  .opt-tag {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: #8a5a00;
+    background: #fff4d6;
+    padding: 2px 8px;
+    border-radius: 999px;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+  .flow-step.hl.opt { background: #f0a500; border-color: #f0a500; }
+  .flow-step.hl.opt .opt-tag { background: #ffffff; color: #8a5a00; }
   .hidden { display: none !important; }
 
   @media (max-width: 380px) {
@@ -840,6 +865,8 @@
   document.getElementById("leadInsta").addEventListener("input", updateLeadButton);
 
   function restart() {
+    clearResult();
+    for (const k in answers) delete answers[k];
     show("intro");
   }
 
@@ -875,6 +902,11 @@
   });
 
   function finish() {
+    saveResult(answers);
+    renderResult();
+  }
+
+  function renderResult() {
     const r = decide(answers);
     document.getElementById("resultTitle").textContent = r.title;
     document.getElementById("resultText").textContent = r.text;
@@ -941,6 +973,7 @@
     document.getElementById("restartBtn").style.display = TESTING ? "block" : "none";
     updateProgress();
     show("result");
+    lockBack();
   }
 
   // Gráfico de barras: só mostra perguntas de escala que a pessoa respondeu
@@ -965,35 +998,41 @@
   function flowSVG(model) {
     const pago = model === "pago";
     const steps = pago ? [
-      { t: "Anúncio e convite", d: ["Divulgação para quem já segue e para quem ainda não segue", "Oferta direta do desafio pago"] },
-      { t: "Página de diagnóstico", d: ["Quiz e recomendação personalizada"] },
-      { t: "Desafio pago", d: ["Entregas diárias durante o desafio", "Grupo de WhatsApp com acompanhamento"] },
-      { t: "VSL de acompanhamento", d: ["Mostra o que vem depois do desafio", "Apresenta a oferta de acompanhamento"] },
-      { t: "Conversa de clareza", d: ["Diagnóstico individual no WhatsApp", "Apresenta o acompanhamento nutricional"] },
-      { t: "Próxima campanha", d: ["Desafio gratuito com menos entregas para quem não comprou"] }
+      { t: "Anúncio", d: ["Oferta direta ou conteúdo"] },
+      { t: "Página de vendas", d: ["Apresentação da oferta"] },
+      { t: "Checkout", d: ["Pagamento seguro", "Order bump"] },
+      { t: "Upsell", opt: true, d: ["Oferta de alto valor, com acompanhamento premium"] },
+      { t: "Página de obrigado", d: ["Acesso imediato com link para o grupo"] },
+      { t: "Engajamento (7 ou 14 dias)", d: ["Missões diárias, conteúdo e interação"] },
+      { t: "Oferta especial", d: ["Convite para condições especiais"] },
+      { t: "Oferta de downsell", d: ["Oferta de segunda chance"] }
     ] : [
-      { t: "Anúncio de oferta direta", d: ["Tráfego pago ou conteúdo orgânico", "Convite direto para o diagnóstico"] },
-      { t: "Página de diagnóstico", d: ["Quiz e recomendação personalizada"] },
-      { t: "Desafio gratuito", d: ["Entregas diárias por 7 a 14 dias", "Participantes entram no grupo de WhatsApp"] },
-      { t: "VSL de acompanhamento", d: ["Explica como estruturar a próxima etapa", "Apresenta a oferta de acompanhamento"] },
-      { t: "Conversa de clareza", d: ["Diagnóstico individual no WhatsApp"] },
-      { t: "Oferta da próxima etapa", d: ["Acompanhamento ou desafio pago", "Ou um novo ciclo de desafio gratuito"] }
+      { t: "Anúncio", d: ["Oferta direta ou conteúdo"] },
+      { t: "Página de cadastro", d: ["Inscrição rápida e simples"] },
+      { t: "Grupo de WhatsApp", d: ["Bem-vinda(o) ao desafio!"] },
+      { t: "Engajamento (7 ou 14 dias)", d: ["Missões diárias, conteúdo e interação"] },
+      { t: "Período de oferta especial", d: ["Convite para consultas ou plano"] },
+      { t: "Oferta de downsell", d: ["Convite para a Sessão de Clareza"] }
     ];
 
     const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     let out = '<ol class="flow-list">';
     steps.forEach((s, i) => {
       const hl = i === 1 ? " hl" : "";
-      out += `<li class="flow-step${hl}">
+      const optCls = s.opt ? " opt" : "";
+      out += `<li class="flow-step${hl}${optCls}">
         <span class="num">${i + 1}</span>
         <div>
-          <strong>${esc(s.t)}</strong>
+          <strong>${esc(s.t)}${s.opt ? ' <span class="opt-tag">Opcional</span>' : ""}</strong>
           ${s.d.map(line => `<p>${esc(line)}</p>`).join("")}
         </div>
       </li>`;
       if (i < steps.length - 1) out += '<li class="flow-arrow" aria-hidden="true"></li>';
     });
     out += "</ol>";
+    {
+      out += '<p class="flow-note"><strong>WhatsApp:</strong> boas-vindas, lembretes, missões e oferta.<br><strong>E-mail:</strong> materiais, resumo do desafio e oferta.</p>';
+    }
     return out;
   }
 
@@ -1053,8 +1092,38 @@
     };
   }
 
-  // Início: página inicial antes do quiz
-  show("intro");
+  // ===== Persistência do resultado (no mesmo navegador) =====
+  const STORAGE_KEY = "diagnostico_grupo_desafios_v1";
+
+  function saveResult(data) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (e) {}
+  }
+  function loadResult() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch (e) { return null; }
+  }
+  function clearResult() {
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+  }
+
+  // ===== Trava o botão voltar na página de resultado =====
+  let backLocked = false;
+  function lockBack() {
+    if (backLocked) return;
+    backLocked = true;
+    history.pushState({ diagLock: true }, "", location.href);
+    window.addEventListener("popstate", () => {
+      history.pushState({ diagLock: true }, "", location.href);
+    });
+  }
+
+  // Início: se a pessoa já concluiu o diagnóstico neste navegador, volta direto ao resultado
+  const saved = loadResult();
+  if (saved && saved.answers) {
+    Object.assign(answers, saved.answers);
+    renderResult();
+  } else {
+    show("intro");
+  }
 </script>
 
 </body>
