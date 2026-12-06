@@ -426,6 +426,39 @@
     }
     button.primary.start:hover .arrow { transform: translateX(3px); }
   }
+
+  /* Página inicial: selo de destaque */
+  .intro-eyebrow {
+    background: var(--whatsapp);
+    color: #000000;
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    padding: 6px 14px;
+    border-radius: 999px;
+    margin-bottom: 18px;
+  }
+  /* Página inicial: caixa verde de destaque */
+  .callout {
+    background: #e6f9ec;
+    border: 1px solid rgba(37, 211, 102, 0.45);
+    border-left: 5px solid var(--whatsapp);
+    border-radius: 14px;
+    padding: 16px 18px;
+    margin: 4px 0 18px;
+  }
+  .callout p { color: #000000; margin: 0; font-weight: 500; }
+
+  /* Perguntas: mesmo destaque da caixa verde */
+  .question-callout h2 { margin-bottom: 6px; color: #000000; font-size: clamp(1.1rem, 4.8vw, 1.25rem); }
+  .question-callout p:empty { display: none; }
+
+  button.primary.start:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    box-shadow: none;
+    transform: none;
+  }
   .hidden { display: none !important; }
 
   @media (max-width: 380px) {
@@ -450,7 +483,7 @@
 
   <!-- HOME -->
   <section id="step-intro" class="card intro">
-    <span class="eyebrow">Diagnóstico rápido</span>
+    <span class="eyebrow intro-eyebrow">Diagnóstico rápido</span>
     <div class="profile">
       <img class="photo" src="https://raw.githubusercontent.com/marcoshenriquemhbc/lp-quiz-nutri/refs/heads/main/marcos%20henrique.jpeg" alt="Foto de Marcos Henrique" onerror="this.style.visibility='hidden'">
       <div>
@@ -459,7 +492,9 @@
       </div>
     </div>
     <h1 class="intro-title">Qual modelo de grupo de desafios faz mais sentido para <span class="hl">seu momento</span>?</h1>
-    <p>Antes de iniciarmos uma conversa no WhatsApp, por favor, responda algumas perguntas e descubra qual é o melhor funil de desafio para você.</p>
+    <div class="callout">
+      <p>Antes de iniciarmos uma conversa no WhatsApp, por favor, responda algumas perguntas e descubra qual é o melhor funil de desafio para você.</p>
+    </div>
     <p>Ao final, você vai descobrir se o desafio gratuito, o desafio pago ou o desafio híbrido é o melhor para o seu contexto.</p>
     <p>Não pedimos seu nome nem telefone aqui. Você só se identifica se quiser continuar a conversa.</p>
     <div class="options">
@@ -469,20 +504,23 @@
 
   <!-- PERGUNTA DE ESCOLHA -->
   <section id="step-question" class="card hidden">
-    <h2 id="qText"></h2>
-    <p id="qHelp"></p>
+    <div class="callout question-callout">
+      <h2 id="qText"></h2>
+      <p id="qHelp"></p>
+    </div>
     <div class="options" id="qOptions"></div>
   </section>
 
   <!-- PERGUNTA ABERTA -->
   <section id="step-open" class="card hidden">
-    <h2 id="oText"></h2>
-    <p id="oHelp"></p>
-    <textarea class="open" id="oInput" maxlength="300" placeholder="Escreva com suas palavras (opcional)"></textarea>
+    <div class="callout question-callout">
+      <h2 id="oText"></h2>
+      <p id="oHelp"></p>
+    </div>
+    <textarea class="open" id="oInput" maxlength="300" placeholder="Escreva com suas palavras"></textarea>
     <div class="counter"><span id="oCount">0</span>/300</div>
     <div class="open-actions">
-      <button class="primary" onclick="submitOpen()">Continuar</button>
-      <button class="secondary" onclick="skipOpen()">Pular esta pergunta</button>
+      <button class="primary start" id="oSubmit" onclick="submitOpen()" disabled>Continuar</button>
     </div>
   </section>
 
@@ -698,6 +736,7 @@
       const input = document.getElementById("oInput");
       input.value = "";
       document.getElementById("oCount").textContent = "0";
+      updateOpenButton();
       updateProgress();
       show("open");
       
@@ -739,20 +778,24 @@
     renderQuestion(next);
   }
 
+  const OPEN_MIN_CHARS = 5;
+
   function submitOpen() {
+    const value = document.getElementById("oInput").value.trim();
+    if (value.length < OPEN_MIN_CHARS) return;
     const q = QUESTIONS[currentIndex];
-    answers[q.id] = document.getElementById("oInput").value.trim();
+    answers[q.id] = value;
     advance(currentIndex);
   }
 
-  function skipOpen() {
-    const q = QUESTIONS[currentIndex];
-    answers[q.id] = "";
-    advance(currentIndex);
+  function updateOpenButton() {
+    const value = document.getElementById("oInput").value.trim();
+    document.getElementById("oSubmit").disabled = value.length < OPEN_MIN_CHARS;
   }
 
   document.getElementById("oInput").addEventListener("input", function () {
     document.getElementById("oCount").textContent = this.value.length;
+    updateOpenButton();
   });
 
   function finish() {
