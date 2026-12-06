@@ -7,6 +7,8 @@
 <meta name="format-detection" content="telephone=no">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Diagnóstico do seu grupo de desafios</title>
+<link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin>
+<link rel="preload" as="image" href="https://raw.githubusercontent.com/marcoshenriquemhbc/lp-quiz-nutri/refs/heads/main/marcos%20henrique.jpeg" fetchpriority="high">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -511,7 +513,7 @@
   <section id="step-intro" class="card intro">
     <span class="eyebrow intro-eyebrow">Diagnóstico rápido</span>
     <div class="profile">
-      <img class="photo" src="https://raw.githubusercontent.com/marcoshenriquemhbc/lp-quiz-nutri/refs/heads/main/marcos%20henrique.jpeg" alt="Foto de Marcos Henrique" onerror="this.style.visibility='hidden'">
+      <img class="photo" src="https://raw.githubusercontent.com/marcoshenriquemhbc/lp-quiz-nutri/refs/heads/main/marcos%20henrique.jpeg" alt="Foto de Marcos Henrique" width="60" height="60" fetchpriority="high" decoding="async" onerror="this.style.visibility='hidden'">
       <div>
         <div class="profile-name">Marcos Henrique</div>
         <div class="profile-role">Eu te ajudo a criar e lançar o seu grupo de desafios em 21 dias ou menos.</div>
@@ -611,8 +613,11 @@
   // Número de WhatsApp, somente dígitos, com código do país. Ex.: 595981234567
   const WHATSAPP_NUMBER = "5521965944207";
   const WHATSAPP_MESSAGE = "Olá! Fiz o diagnóstico e gostaria de conversar sobre o grupo de desafios.";
-  // Imagem do fluxo completo do funil (fica no lugar do vídeo). Deixe vazio para ocultar.
-  const FUNNEL_IMAGE_URL = "";
+  // Imagens do fluxo completo do funil, uma por modelo recomendado. Deixe vazio para ocultar.
+  const FUNNEL_IMAGES = {
+    gratuito: "https://raw.githubusercontent.com/marcoshenriquemhbc/lp-quiz-nutri/refs/heads/main/Funil%20do%20Grupo%20de%20Desafio%20Gratuito.png",
+    pago: "https://raw.githubusercontent.com/marcoshenriquemhbc/lp-quiz-nutri/refs/heads/main/Funil%20do%20Grupo%20de%20Desafio%20PAGO.png"
+  };
   // Durante os testes: true (mostra "Refazer o diagnóstico"). No arquivo final: false.
   const TESTING = true;
   // =========================
@@ -878,8 +883,9 @@
     document.getElementById("barChart").innerHTML = barsHTML();
 
     const slot = document.getElementById("vslSlot");
-    if (FUNNEL_IMAGE_URL) {
-      document.getElementById("funnelImage").src = FUNNEL_IMAGE_URL;
+    const imgUrl = FUNNEL_IMAGES[r.model];
+    if (imgUrl) {
+      document.getElementById("funnelImage").src = imgUrl;
       slot.classList.remove("hidden");
     } else {
       slot.classList.add("hidden");
