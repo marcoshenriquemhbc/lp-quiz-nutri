@@ -496,7 +496,6 @@
       <p>Antes de iniciarmos uma conversa no WhatsApp, por favor, responda algumas perguntas e descubra qual é o melhor funil de desafio para você.</p>
     </div>
     <p>Ao final, você vai descobrir se o desafio gratuito, o desafio pago ou o desafio híbrido é o melhor para o seu contexto.</p>
-    <p>Não pedimos seu nome nem telefone aqui. Você só se identifica se quiser continuar a conversa.</p>
     <div class="options">
       <button class="primary start" onclick="start()">Começar diagnóstico <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </div>
@@ -573,7 +572,7 @@
   const TESTING = true;
   // =========================
 
-  const TOTAL_QUESTIONS = 19;
+  const TOTAL_QUESTIONS = 20;
   const answers = {};
 
   // type: "choice" (padrão) ou "open" (texto livre, opcional).
@@ -581,6 +580,12 @@
   // scale: valor de 1 a 4 para o gráfico de perfil (só nas perguntas de escala).
   // when: condição para aparecer (perguntas de roteamento).
   const QUESTIONS = [
+    {
+      id: "nome_instagram", type: "open", self: true,
+      text: "Qual é o seu nome e o seu @ do Instagram?",
+      help: "Exemplo: Ana Souza, @anasouza.nutri",
+      label: "Nome e Instagram"
+    },
     {
       id: "tempo", self: true,
       text: "Há quanto tempo você atende como nutricionista?",
@@ -778,7 +783,7 @@
     renderQuestion(next);
   }
 
-  const OPEN_MIN_CHARS = 5;
+  const OPEN_MIN_CHARS = 1;
 
   function submitOpen() {
     const value = document.getElementById("oInput").value.trim();
