@@ -647,7 +647,7 @@
   const TESTING = true;
   // =========================
 
-  const TOTAL_QUESTIONS = 20;
+  const TOTAL_QUESTIONS = 17;
   const answers = {};
 
   // type: "choice" (padrão) ou "open" (texto livre, opcional).
@@ -655,6 +655,7 @@
   // scale: valor de 1 a 4 para o gráfico de perfil (só nas perguntas de escala).
   // when: condição para aparecer (perguntas de roteamento).
   const QUESTIONS = [
+    // ---- Contexto: quem é a pessoa ----
     {
       id: "tempo", self: true,
       text: "Há quanto tempo você atende como nutricionista?",
@@ -662,17 +663,19 @@
       label: "Tempo de atuação", chart: "Tempo de atuação"
     },
     {
-      id: "formato", self: true,
-      text: "Qual é o seu principal formato de atendimento hoje?",
-      options: [["individual", "Consultas individuais"], ["programas", "Programas de acompanhamento"], ["online", "Atendimento online"], ["nenhum", "Ainda não atendo"]],
-      label: "Formato de atendimento"
-    },
-    {
       id: "pacientes", self: true,
       text: "Quantos pacientes ativos você tem hoje?",
       options: [["0a10", "Até 10", 1], ["11a30", "De 11 a 30", 2], ["31a60", "De 31 a 60", 3], ["60mais", "Mais de 60", 4]],
       label: "Pacientes ativos", chart: "Pacientes ativos"
     },
+    {
+      id: "formato", self: true,
+      text: "Qual é o seu principal formato de atendimento hoje?",
+      options: [["individual", "Consultas individuais"], ["programas", "Programas de acompanhamento"], ["nenhum", "Ainda não atendo"]],
+      label: "Formato de atendimento"
+    },
+
+    // ---- Problema: a dor que ela já vive ----
     {
       id: "audiencia", self: false,
       text: "Seu público do Instagram responde a você e já comprou de você?",
@@ -682,7 +685,7 @@
     {
       id: "frequencia", self: true,
       text: "Com que frequência as pessoas que te seguem interagem com o seu conteúdo?",
-      options: [["alta", "Quase sempre, com comentários e stories", 4], ["media", "Às vezes", 3], ["baixa", "Raramente", 2], ["nenhuma", "Quase nunca", 1]],
+      options: [["alta", "Quase sempre, com comentários e stories", 4], ["media", "Às vezes", 3], ["baixa", "Raramente", 2]],
       label: "Interação da audiência", chart: "Interação da audiência"
     },
     {
@@ -695,7 +698,7 @@
     {
       id: "resultado", self: false,
       text: "Qual foi o resultado do último desafio?",
-      options: [["vendas", "Gerou vendas"], ["conversas", "Gerou conversas de clareza, mas poucas vendas"], ["nenhum", "Não gerou resultado relevante"]],
+      options: [["vendas", "Bati minha meta"], ["conversas", "Gerou conversas de clareza, mas poucos fechamentos"], ["nenhum", "Não gerou resultado relevante"]],
       when: a => a.audiencia === "nao" && a.ja_fez === "sim"
     },
     {
@@ -706,29 +709,29 @@
       when: a => a.ja_fez === "sim"
     },
     {
-      id: "caixa", self: false,
-      text: "Quanto você tem disponível para investir em tráfego pago?",
-      help: "Pode ser um valor por campanha.",
-      options: [["baixo", "Menos de R$ 3.000"], ["alto", "R$ 3.000 ou mais"]],
-      when: a => a.audiencia === "nao" && a.ja_fez === "sim" && a.resultado !== "nenhum"
+      id: "obstaculo_lancar", type: "open", self: true,
+      text: "Qual é o seu maior obstáculo hoje quando o assunto é lançar um desafio?",
+      label: "Maior obstáculo para lançar um desafio"
     },
+    {
+      id: "o_que_impede", type: "open", self: true,
+      text: "O que te impede de começar um grupo de desafios hoje?",
+      label: "O que impede de começar"
+    },
+
+    // ---- Solução: o que ela precisa para resolver ----
     {
       id: "meta", self: true,
       text: "Qual é a meta principal com o desafio?",
-      options: [["pacientes", "Novos pacientes"], ["consultas", "Vender consultas"], ["programas", "Vender programas"], ["base", "Reativar a base atual"]],
+      options: [["consultas", "Novos pacientes para consultas"], ["programas", "Vender programas de acompanhamento"], ["base", "Reativar a base atual e seguidores"]],
       label: "Meta com o desafio"
     },
     {
-      id: "prazo", self: true,
-      text: "Em quanto tempo você quer ver resultado?",
-      options: [["30d", "Em até 30 dias"], ["60d", "Entre 1 e 2 meses"], ["90d", "Em até 3 meses"], ["sem", "Sem prazo definido"]],
-      label: "Prazo para resultado"
-    },
-    {
-      id: "obstaculo", self: true,
-      text: "Qual é o seu maior obstáculo hoje para atrair pacientes online?",
-      options: [["conteudo", "Não sei o que postar"], ["audiencia", "Audiência pequena"], ["converter", "Não converto quem me segue"], ["tempo", "Falta de tempo"]],
-      label: "Maior obstáculo"
+      id: "caixa", self: false,
+      text: "Quanto você tem disponível para investir em tráfego pago?",
+      help: "Pode ser um valor por campanha.",
+      options: [["ate1000", "Menos de R$ 1.000"], ["1000a1999", "De R$ 1.000 a R$ 1.999"], ["2000a2999", "De R$ 2.000 a R$ 2.999"], ["alto", "R$ 3.000 ou mais"]],
+      when: a => a.audiencia === "nao" && a.ja_fez === "sim" && a.resultado !== "nenhum"
     },
     {
       id: "tempo_semana", self: true,
@@ -738,7 +741,7 @@
     },
     {
       id: "rede", self: true,
-      text: "Qual é a sua principal rede para atrair pacientes?",
+      text: "Qual é a sua principal rede para atrair pacientes atualmente?",
       options: [["instagram", "Instagram"], ["facebook", "Facebook"], ["google", "Google"], ["outra", "Outra ou nenhuma"]],
       label: "Rede principal"
     },
@@ -748,26 +751,12 @@
       options: [["lista", "Tenho lista de contatos"], ["funil", "Tenho funil ou página de captação"], ["ambos", "Tenho os dois"], ["nenhum", "Ainda não tenho nenhum"]],
       label: "Lista ou funil atual"
     },
-    // ----- Perguntas abertas (texto livre, opcionais) -----
+
+    // ---- Fechamento: o compromisso ----
     {
-      id: "aberta_meta", type: "open", self: true,
+      id: "objetivo_3meses", type: "open", self: true,
       text: "Em uma frase, o que você quer conquistar com o desafio nos próximos três meses?",
-      label: "Objetivo em uma frase"
-    },
-    {
-      id: "aberta_tentou", type: "open", self: true,
-      text: "O que você já tentou para atrair pacientes online e não deu certo?",
-      label: "O que já tentou"
-    },
-    {
-      id: "aberta_impede", type: "open", self: true,
-      text: "O que te impede de começar um grupo de desafios hoje?",
-      label: "O que impede de começar"
-    },
-    {
-      id: "aberta_problema", type: "open", self: true,
-      text: "Se você pudesse resolver um único problema no seu negócio este mês, qual seria?",
-      label: "Problema prioritário"
+      label: "Objetivo em três meses"
     }
   ];
 
