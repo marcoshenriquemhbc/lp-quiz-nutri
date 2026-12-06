@@ -48,6 +48,8 @@
     overflow-x: hidden;
   }
   header, .progress, main { width: 100%; max-width: 560px; }
+  main { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+  main > section { margin: auto 0; width: 100%; }
   header {
     display: flex;
     align-items: center;
@@ -250,6 +252,7 @@
   }
   .vsl-slot {
     position: relative;
+    overflow: hidden;
     aspect-ratio: 16 / 9;
     min-height: 180px;
     width: 100%;
@@ -265,6 +268,7 @@
     margin: 0 0 18px;
     background: #fafafa;
   }
+  .vsl-slot img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .cta { margin-bottom: 22px; }
   .recommendation {
     border-top: 1px solid var(--border);
@@ -378,6 +382,50 @@
   }
   button.primary.start { background: var(--whatsapp); color: #0d0d0d; }
   button.primary.start:hover { background: var(--whatsapp-hover); opacity: 1; }
+  .intro, .intro p, .intro .profile-role, .intro .profile-name, .intro h1 { color: #000000; }
+  .intro .eyebrow { color: #000000; }
+
+  /* Página inicial: headline */
+  .intro-title {
+    font-size: clamp(1.5rem, 6.4vw, 2.05rem);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    margin: 6px 0 16px;
+  }
+  .intro-title .hl {
+    background: linear-gradient(transparent 62%, rgba(37, 211, 102, 0.45) 62%, rgba(37, 211, 102, 0.45) 92%, transparent 92%);
+    padding: 0 2px;
+  }
+  /* Página inicial: botão */
+  button.primary.start {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 58px;
+    padding: 16px 24px;
+    border-radius: 16px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    box-shadow: 0 8px 20px rgba(37, 211, 102, 0.35);
+    transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+  }
+  button.primary.start .arrow {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    transition: transform 0.15s ease;
+  }
+  button.primary.start:active { transform: scale(0.98); box-shadow: 0 4px 12px rgba(37, 211, 102, 0.3); }
+  @media (hover: hover) {
+    button.primary.start:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 24px rgba(37, 211, 102, 0.42);
+    }
+    button.primary.start:hover .arrow { transform: translateX(3px); }
+  }
   .hidden { display: none !important; }
 
   @media (max-width: 380px) {
@@ -401,26 +449,21 @@
 <main>
 
   <!-- HOME -->
-  <section id="step-intro" class="card">
+  <section id="step-intro" class="card intro">
     <span class="eyebrow">Diagnóstico rápido</span>
     <div class="profile">
       <img class="photo" src="https://raw.githubusercontent.com/marcoshenriquemhbc/lp-quiz-nutri/refs/heads/main/marcos%20henrique.jpeg" alt="Foto de Marcos Henrique" onerror="this.style.visibility='hidden'">
       <div>
         <div class="profile-name">Marcos Henrique</div>
-        <div class="profile-role">Estratégia e implementação de grupos de desafios para nutricionistas</div>
+        <div class="profile-role">Eu te ajudo a criar e lançar o seu grupo de desafios em 21 dias ou menos.</div>
       </div>
     </div>
-    <h1>Qual modelo de grupo de desafios faz mais sentido para o seu momento?</h1>
-    <p>Eu ajudo nutricionistas a criar, lançar e implementar grupos de desafios. Antes de conversarmos, quero entender a sua realidade profissional.</p>
-    <p>Em poucas perguntas, você descobre qual modelo se encaixa melhor no seu momento atual:</p>
-    <ul class="discover">
-      <li>Se o desafio gratuito ou o pago é o próximo passo para você.</li>
-      <li>Qual a melhor ordem para começar, sem depender de um único desafio.</li>
-      <li>Como preparar essa estratégia para a conversa comercial.</li>
-    </ul>
+    <h1 class="intro-title">Qual modelo de grupo de desafios faz mais sentido para <span class="hl">seu momento</span>?</h1>
+    <p>Antes de iniciarmos uma conversa no WhatsApp, por favor, responda algumas perguntas e descubra qual é o melhor funil de desafio para você.</p>
+    <p>Ao final, você vai descobrir se o desafio gratuito, o desafio pago ou o desafio híbrido é o melhor para o seu contexto.</p>
     <p>Não pedimos seu nome nem telefone aqui. Você só se identifica se quiser continuar a conversa.</p>
     <div class="options">
-      <button class="primary start" onclick="start()">Começar diagnóstico</button>
+      <button class="primary start" onclick="start()">Começar diagnóstico <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </div>
   </section>
 
@@ -446,7 +489,7 @@
   <!-- RESULTADO -->
   <section id="step-result" class="card hidden">
     <div class="cta">
-      <div class="vsl-slot" id="vslSlot">Vídeo do modelo recomendado</div>
+      <div class="vsl-slot hidden" id="vslSlot"><img id="funnelImage" src="" alt="Fluxo completo do funil"></div>
       <a class="whatsapp" id="whatsappBtn" href="#" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
         Conversar pelo WhatsApp
@@ -484,8 +527,10 @@
 <script>
   // ===== CONFIGURAÇÃO =====
   // Número de WhatsApp, somente dígitos, com código do país. Ex.: 595981234567
-  const WHATSAPP_NUMBER = "SEUNUMERO";
+  const WHATSAPP_NUMBER = "5521965944207";
   const WHATSAPP_MESSAGE = "Olá! Fiz o diagnóstico e gostaria de conversar sobre o grupo de desafios.";
+  // Imagem do fluxo completo do funil (fica no lugar do vídeo). Deixe vazio para ocultar.
+  const FUNNEL_IMAGE_URL = "";
   // Durante os testes: true (mostra "Refazer o diagnóstico"). No arquivo final: false.
   const TESTING = true;
   // =========================
@@ -614,6 +659,13 @@
     }
   ];
 
+  const ROUTE_LABELS = {
+    audiencia: "Audiência responsiva",
+    ja_fez: "Já fez algum desafio",
+    resultado: "Resultado do último desafio",
+    caixa: "Caixa para tráfego pago"
+  };
+
   let currentIndex = -1;
 
   function show(id) {
@@ -708,11 +760,31 @@
     document.getElementById("resultTitle").textContent = r.title;
     document.getElementById("resultText").textContent = r.text;
     document.getElementById("resultReason").textContent = r.reason;
-    document.getElementById("vslSlot").textContent = r.vsl;
     document.getElementById("flowChart").innerHTML = flowSVG(r.model);
     document.getElementById("barChart").innerHTML = barsHTML();
 
-    const msg = encodeURIComponent(WHATSAPP_MESSAGE);
+    const slot = document.getElementById("vslSlot");
+    if (FUNNEL_IMAGE_URL) {
+      document.getElementById("funnelImage").src = FUNNEL_IMAGE_URL;
+      slot.classList.remove("hidden");
+    } else {
+      slot.classList.add("hidden");
+    }
+
+    // Mensagem pré-preenchida com o resultado e as respostas (a pessoa revisa e envia)
+    const lines = [WHATSAPP_MESSAGE, "", "Recomendação do diagnóstico: " + r.title, "", "Minhas respostas:"];
+    QUESTIONS.forEach(q => {
+      if (!(q.id in answers)) return;
+      if (q.type === "open") {
+        if (answers[q.id]) lines.push("- " + (q.label || q.id) + ": " + answers[q.id]);
+        return;
+      }
+      const opt = q.options.find(o => o[0] === answers[q.id]);
+      if (!opt) return;
+      const label = q.label || ROUTE_LABELS[q.id] || q.id;
+      lines.push("- " + label + ": " + opt[1]);
+    });
+    const msg = encodeURIComponent(lines.join("\n"));
     document.getElementById("whatsappBtn").href = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + msg;
 
     // Resumo do autodiagnóstico
